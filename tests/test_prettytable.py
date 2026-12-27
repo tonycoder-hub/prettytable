@@ -2153,3 +2153,13 @@ class TestDeprecations:
             from prettytable import TableHandler
 
             TableHandler()
+
+
+def test_paginate_does_not_add_empty_page_after_row_filter() -> None:
+    table = PrettyTable(["Value"])
+    table.add_rows([["skip"], ["keep"]])
+    options = dict(
+        header=False, border=False, row_filter=lambda row: row[0] == "keep"
+    )
+    pages = table.paginate(page_length=1, **options).split("\f")
+    assert [page.strip() for page in pages] == ["keep"]
